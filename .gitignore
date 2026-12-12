@@ -1,0 +1,37 @@
+
+# Ambiente e dados operacionais
+venv/
+.venv/
+__pycache__/
+instance/
+*.pyc
+*.db
+*.sqlite
+*.sqlite3
+*.db-*
+*.log
+
+# Credenciais e configuracoes privadas
+.env
+.env.*
+*credenciais*
+*credentials*
+*tokens*
+*secrets*
+*.pem
+*.key
+
+# Backups e instaladores antigos
+backup*/
+*backup*
+*.bak*
+*.tar.gz
+*.zip
+zetro_instalar*.py
+zetro_corrigir*.py
+zetro_consolidar*.py
+
+# Documentos e etiquetas
+*.pdf
+*.csv
+*.xlsx

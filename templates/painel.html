@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZETRO | Central Logística</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0f172a;color:#f1f5f9;
+font-family:Arial,sans-serif}
+aside{width:235px;background:#111827;position:fixed;
+height:100vh;padding:25px 18px;border-right:1px solid #334155}
+.logo{font-size:30px;font-weight:900;letter-spacing:5px}
+small{color:#94a3b8}
+nav{margin-top:35px}
+nav div{padding:14px;margin-bottom:6px;border-radius:8px;
+color:#94a3b8}
+nav .active{background:#2563eb;color:white}
+main{margin-left:235px;padding:30px}
+header{display:flex;justify-content:space-between;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.card,.panel{background:#1e293b;border:1px solid #334155;
+padding:23px;border-radius:12px}
+.card h2{font-size:34px;margin:15px 0 0}
+.panel{margin-top:25px}
+.green{color:#4ade80}
+.blue{color:#60a5fa}
+.yellow{color:#fbbf24}
+button{background:#2563eb;color:white;border:0;
+border-radius:7px;padding:12px 18px;cursor:pointer}
+button:disabled{background:#334155;color:#94a3b8;cursor:not-allowed}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:15px;border-bottom:1px solid #334155}
+.login{width:400px;max-width:92%;margin:12vh auto;
+background:#1e293b;padding:35px;border-radius:15px}
+input{width:100%;padding:13px;margin:10px 0 20px;
+border:1px solid #475569;border-radius:7px;
+background:#0f172a;color:white}
+.login button{width:100%}
+.error{color:#f87171}
+@media(max-width:900px){
+.cards{grid-template-columns:repeat(2,1fr)}
+aside{position:relative;width:100%;height:auto}
+main{margin:0;padding:20px}
+nav{display:flex;flex-wrap:wrap;margin-top:15px}
+}
+
+    .panel{overflow-x:auto}
+    td{vertical-align:middle}
+    details summary{font-size:13px}
+    
+.destino-linha{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+}
+.destino-linha form{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    margin:0;
+}
+.destino-linha button{
+    margin-top:0 !important;
+}
+.destino-motivo p{
+    margin:8px 0 0;
+}
+.destino-linha strong{
+    white-space:nowrap;
+}
+
+.log-cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+    gap:10px;
+}
+
+.log-card{
+    background:#0f172a;
+    padding:15px;
+    border:1px solid #334155;
+    border-radius:8px;
+    text-decoration:none;
+    color:#f1f5f9;
+}
+
+.log-card:hover{
+    border-color:#60a5fa;
+}
+
+.log-card h2{
+    margin:12px 0 0;
+}
+
+.log-lote{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:10px;
+    padding:12px;
+    background:#0f172a;
+    border-radius:8px;
+    margin-bottom:15px;
+}
+
+input[type="checkbox"]{
+    width:16px;
+    height:16px;
+    margin:0;
+    cursor:pointer;
+    accent-color:#2563eb;
+}
+
+.log-status{
+    display:inline-block;
+    font-size:12px;
+    font-weight:bold;
+    padding:6px 8px;
+    border-radius:6px;
+    background:#334155;
+    color:#cbd5e1;
+}
+
+.log-status[data-status="Aguardando"]{
+    color:#fbbf24;
+    background:#422f15;
+}
+
+.log-status[data-status="Processando"]{
+    color:#60a5fa;
+}
+
+.log-status[data-status="Expedido"]{
+    color:#c4b5fd;
+    background:#312e81;
+}
+
+.log-status[data-status="Postado"]{
+    color:#4ade80;
+    background:#14532d;
+}
+
+.log-status[data-status="Shop Mix"]{
+    color:#5eead4;
+}
+
+.log-status[data-status="Erro"]{
+    color:#f87171;
+    background:#450a0a;
+}
+</style>
+    
+
+<link rel="manifest" href="/static/zetro.webmanifest">
+<link rel="apple-touch-icon" href="/static/zetro-192.png">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ZETRO">
+
+<style>
+@media(max-width:768px){
+
+    main{
+        margin:0 !important;
+        padding:12px !important;
+        width:100% !important;
+        min-width:0 !important;
+    }
+
+    .cards,.log-cards{
+        grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+        gap:10px !important;
+    }
+
+    .card,.log-card{
+        min-width:0 !important;
+        padding:12px !important;
+    }
+
+    .card h2{
+        font-size:25px !important;
+    }
+
+    .panel{
+        padding:12px !important;
+        margin-top:14px !important;
+        max-width:100%;
+        overflow-x:auto;
+    }
+
+    header h1{
+        font-size:23px;
+    }
+
+    button,select,input{
+        font-size:16px;
+    }
+
+    button{
+        min-height:44px;
+    }
+
+    .actions,.log-lote{
+        flex-wrap:wrap !important;
+        gap:8px !important;
+    }
+
+    .filtro{
+        max-width:100%;
+    }
+
+    td,th{
+        padding:10px !important;
+    }
+
+    td input[type=checkbox],
+    th input[type=checkbox]{
+        width:22px !important;
+        height:22px !important;
+    }
+
+    .login{
+        margin:8vh auto;
+        padding:24px;
+    }
+
+    .zetro-menu-lateral{
+        position:relative !important;
+        width:100% !important;
+        height:auto !important;
+        max-width:100% !important;
+    }
+}
+</style>
+
+<script>
+if ('serviceWorker' in navigator && window.isSecureContext) {
+    window.addEventListener('load', function(){
+        navigator.serviceWorker.register('/zetro-sw.js')
+            .catch(console.warn);
+    });
+}
+</script>
+
+<style>
+
+/* Nome do produto exclusivo do celular. */
+
+.zetro-mobile-produto{
+    display:none;
+}
+
+@media(max-width:768px){
+
+    .zetro-pedidos-mobile,
+    .zetro-pedidos-mobile > tbody,
+    .zetro-pedidos-mobile > thead{
+        display:block;
+        width:100%;
+        min-width:0 !important;
+        max-width:100%;
+    }
+
+    .zetro-pedidos-mobile tr{
+        display:grid;
+        grid-template-columns:
+            32px minmax(0,1fr) minmax(0,1fr);
+        gap:10px;
+        background:#0f172a;
+        border:1px solid #334155;
+        border-radius:12px;
+        padding:14px;
+        margin:12px 0;
+        min-width:0;
+    }
+
+    .zetro-pedidos-mobile td{
+        display:block;
+        padding:4px 0 !important;
+        border:0;
+        width:auto !important;
+        min-width:0 !important;
+        max-width:100%;
+        overflow-wrap:anywhere;
+        font-size:14px;
+    }
+
+    /* Selecionar todos */
+
+    .zetro-pedidos-mobile
+    .zetro-mobile-cabecalho{
+        display:block;
+        padding:8px 12px;
+    }
+
+    .zetro-mobile-cabecalho th{
+        display:none;
+    }
+
+    .zetro-mobile-cabecalho th:first-child{
+        display:flex;
+        align-items:center;
+        gap:12px;
+        border:0;
+        padding:0 !important;
+    }
+
+    .zetro-mobile-cabecalho
+    th:first-child::after{
+        content:"Selecionar todos desta página";
+        font-size:13px;
+        color:#94a3b8;
+    }
+
+    /* Checkbox e numero do pedido */
+
+    .zetro-pedidos-mobile td:nth-child(1){
+        grid-column:1;
+        align-self:center;
+    }
+
+    .zetro-pedidos-mobile td:nth-child(2){
+        grid-column:2 / 4;
+        font-size:18px;
+        font-weight:bold;
+        align-self:center;
+    }
+
+    .zetro-pedidos-mobile td:nth-child(2)::before{
+        content:"Pedido #";
+        color:#94a3b8;
+        font-size:13px;
+    }
+
+    /* Data e marketplace */
+
+    .zetro-pedidos-mobile td:nth-child(3){
+        grid-column:1 / 3;
+    }
+
+    .zetro-pedidos-mobile td:nth-child(4){
+        grid-column:3;
+        text-align:right;
+        color:#93c5fd;
+        font-weight:bold;
+    }
+
+    /* Produtos */
+
+    .zetro-pedidos-mobile td:nth-child(5){
+        grid-column:1 / -1;
+        background:#1e293b;
+        padding:12px !important;
+        border-radius:8px;
+    }
+
+    .zetro-mobile-produto{
+        display:block;
+        margin-top:6px;
+        color:#f1f5f9;
+        line-height:1.4;
+        white-space:normal;
+    }
+
+    .zetro-pedidos-mobile details summary{
+        white-space:normal !important;
+    }
+
+    .zetro-pedidos-mobile details > div{
+        min-width:0 !important;
+        max-width:100% !important;
+    }
+
+    /* Status Tiny e status ZETRO */
+
+    .zetro-pedidos-mobile td:nth-child(6){
+        grid-column:1 / 3;
+    }
+
+    .zetro-pedidos-mobile td:nth-child(7){
+        grid-column:3;
+    }
+
+    .zetro-pedidos-mobile td:nth-child(6)::before{
+        content:"Status Tiny";
+    }
+
+    .zetro-pedidos-mobile td:nth-child(7)::before{
+        content:"Status ZETRO";
+    }
+
+    /* Prazo */
+
+    .zetro-pedidos-mobile td:nth-child(8){
+        grid-column:1 / -1;
+    }
+
+    .zetro-pedidos-mobile td:nth-child(8)::before{
+        content:"Prazo de despacho";
+    }
+
+    /* Rotulos dos campos */
+
+    .zetro-pedidos-mobile td:nth-child(6)::before,
+    .zetro-pedidos-mobile td:nth-child(7)::before,
+    .zetro-pedidos-mobile td:nth-child(8)::before{
+        display:block;
+        font-size:11px;
+        color:#94a3b8;
+        margin-bottom:5px;
+        font-weight:normal;
+        text-transform:uppercase;
+    }
+
+    /* Destino e revisao */
+
+    .zetro-pedidos-mobile td:nth-child(9){
+        grid-column:1 / -1;
+        border-top:1px solid #334155;
+        padding-top:12px !important;
+    }
+
+    .zetro-pedidos-mobile .destino-linha{
+        flex-direction:column;
+        align-items:stretch;
+    }
+
+    .zetro-pedidos-mobile .destino-linha form{
+        display:flex;
+        flex-wrap:wrap;
+        width:100%;
+    }
+
+    .zetro-pedidos-mobile .destino-linha select{
+        flex:1;
+        min-width:0;
+        max-width:100%;
+    }
+
+    .zetro-pedidos-mobile input[type=checkbox]{
+        width:22px !important;
+        height:22px !important;
+        margin:0 !important;
+    }
+
+    .zetro-pedidos-mobile td[colspan]{
+        grid-column:1 / -1;
+    }
+
+}
+</style>
+
+<style>
+
+#zetro-resumo-expedicao{
+    grid-template-columns:
+        repeat(auto-fit,minmax(135px,1fr)) !important;
+    gap:10px;
+}
+
+.zetro-marketplace-resumo{
+    background:#0f172a;
+    border:1px solid #334155;
+    border-radius:9px;
+    padding:14px;
+    margin-bottom:16px;
+    font-size:13px;
+}
+
+.zetro-marketplace-grade{
+    display:grid;
+    grid-template-columns:
+        repeat(auto-fit,minmax(100px,1fr));
+    gap:10px;
+    margin-top:12px;
+}
+
+.zetro-marketplace-item{
+    background:#1e293b;
+    border:1px solid #334155;
+    border-radius:7px;
+    padding:10px;
+    text-align:center;
+}
+
+.zetro-marketplace-item strong{
+    display:block;
+    font-size:23px;
+    margin-top:5px;
+    color:#f1f5f9;
+}
+
+.zetro-memoria-resumo{
+    border-top:1px solid #334155;
+    margin-top:12px;
+    padding-top:10px;
+    text-align:center;
+    color:#94a3b8;
+    font-size:13px;
+}
+
+@media(max-width:768px){
+
+    #zetro-resumo-expedicao{
+        grid-template-columns:
+            repeat(2,minmax(0,1fr)) !important;
+    }
+
+    #zetro-resumo-expedicao > :last-child{
+        grid-column:1 / -1;
+    }
+
+    .zetro-marketplace-grade{
+        grid-template-columns:
+            repeat(2,minmax(0,1fr));
+    }
+
+}
+
+</style>
+
+<style>
+#zetro-resumo-expedicao{
+    grid-template-columns:
+        repeat(4,minmax(0,1fr)) !important;
+}
+
+@media(max-width:768px){
+    #zetro-resumo-expedicao{
+        grid-template-columns:
+            repeat(2,minmax(0,1fr)) !important;
+    }
+
+    #zetro-resumo-expedicao > :last-child{
+        grid-column:auto !important;
+    }
+}
+</style>
+</head>
+
+<body>
+{% if not logado %}
+
+<div class="login">
+    <div class="logo">ZETRO</div>
+    <p>Central de Inteligência Logística</p>
+    <hr>
+    <h2>Acesso restrito</h2>
+
+    {% if erro %}
+    <p class="error">{{ erro }}</p>
+    {% endif %}
+
+    <form method="POST">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label>Usuário</label>
+        <input name="usuario" autocomplete="username" required>
+        <label>Senha</label>
+        <input type="password" name="senha"
+               autocomplete="current-password" required>
+        <button>Entrar no sistema</button>
+    </form>
+</div>
+
+{% else %}
+
+{% include "menu_lateral.html" %}
+
+<main>
+
+<style>
+#zetro-menu-toggle{
+    background:#1e293b;
+    color:#f1f5f9;
+    border:1px solid #475569;
+    border-radius:7px;
+    padding:10px 16px;
+    cursor:pointer;
+    margin-bottom:16px;
+    font-size:14px;
+}
+#zetro-menu-toggle:hover{
+    background:#334155;
+}
+body.zetro-menu-fechado .zetro-menu-lateral{
+    display:none !important;
+}
+body.zetro-menu-fechado{
+    grid-template-columns:minmax(0,1fr) !important;
+}
+body.zetro-menu-fechado main{
+    margin-left:0 !important;
+    width:100% !important;
+    max-width:none !important;
+    flex:1 1 auto;
+    min-width:0;
+    box-sizing:border-box;
+    grid-column:1 / -1;
+}
+</style>
+
+<button type="button"
+        id="zetro-menu-toggle"
+        aria-controls="zetro-menu-lateral"
+        aria-expanded="false">
+    ☰ Menu
+</button>
+
+<script>
+(function(){
+    const botao = document.getElementById(
+        'zetro-menu-toggle'
+    );
+
+    let aberto = false;
+
+    function atualizar(){
+        document.body.classList.toggle(
+            'zetro-menu-fechado', !aberto
+        );
+
+        botao.textContent = aberto
+            ? '☰ Recolher menu'
+            : '☰ Menu';
+
+        botao.setAttribute(
+            'aria-expanded', String(aberto)
+        );
+    }
+
+    botao.addEventListener('click', function(){
+        aberto = !aberto;
+        atualizar();
+    });
+
+    atualizar();
+})();
+</script>
+
+    <header>
+        <div>
+            <h1>Central de expedição</h1>
+            <p><small>Gerenciamento da operação logística</small></p>
+        </div>
+        <form method="POST" action="/logout">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <button>Sair</button>
+        </form>
+    </header>
+<!-- ZETRO FINANCEIRO SHOPMIX -->
+{% if financeiro_shopmix is defined %}
+<section class="panel" style="margin-bottom:18px" aria-label="Financeiro Shop Mix">
+  <h3 style="margin-top:0">Financeiro Shop Mix</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:16px">
+    <div><small>Saldo disponível</small><div style="font-size:25px;font-weight:700;margin:5px 0;color:{{ '#fbbf24' if financeiro_shopmix.baixo else 'inherit' }}">{{ financeiro_shopmix.saldo }}</div></div>
+    <div><small>Capacidade estimada*</small><div style="font-size:25px;font-weight:700;margin:5px 0">{{ financeiro_shopmix.kits }} kits</div></div>
+    <div><small>Limite de alerta Telegram</small><div style="font-size:25px;font-weight:700;margin:5px 0">{{ financeiro_shopmix.limite }}</div></div>
+  </div>
+  <p><small>{{ financeiro_shopmix.status }} · Última leitura: {{ financeiro_shopmix.atualizado }} (Brasília). *A R$ 5,50 por kit; não representa reserva de saldo.</small></p>
+</section>
+{% endif %}
+
+
+    <div class="panel">
+        <h3>Operações</h3>
+        <div class="actions">
+            
+<form method="POST" action="/sincronizar">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button type="submit"
+        {% if job and job.status in ['Pendente', 'Executando'] %}
+        disabled
+        {% endif %}>
+        Sincronizar Tiny
+    </button>
+</form>
+
+            <a href="/expedicoes" style="background:#15803d;color:white;padding:12px 18px;border-radius:7px;text-decoration:none">Executar expedição</a>
+            <button disabled>Reprocessar erros</button>
+        </div>
+        
+{% if job %}
+    <p>
+        Ultima sincronizacao:
+        {% if job.status == 'Concluido' %}
+            <strong class="green">Concluida</strong>
+        {% elif job.status == 'Executando' %}
+            <strong class="blue">Executando...</strong>
+        {% elif job.status == 'Pendente' %}
+            <strong class="yellow">Na fila</strong>
+        {% else %}
+            <strong style="color:#f87171">Erro</strong>
+        {% endif %}
+    </p>
+
+    <small>{{ job.mensagem or '' }}</small>
+
+    {% if job.status in ['Pendente', 'Executando'] %}
+        <script>
+            setTimeout(function(){
+                if (!document.querySelector(
+        'input[name="pedido_ids"]:checked'
+    )) window.location.reload();
+            }, 5000);
+        </script>
+    {% endif %}
+{% endif %}
+
+    </div>
+
+    <div class="panel">
+        
+
+<h3 id="pedidos">Pedidos e expedições</h3>
+
+<div class="actions" style="margin-bottom:16px">
+
+{% for v,n in [
+    ('pendentes','Pendentes'),
+    ('temu','Temu'),
+    ('shopmix','Shop Mix'),
+    ('erros','Erros'),
+    ('historico','Histórico'),
+    ('todos','Todos')
+] %}
+
+<a class="log-card"
+style="padding:10px 16px;{{ 'background:#2563eb' if visao==v else '' }}"
+href="{{ url_for('home',habilitado=request.args.get('habilitado',''),visao=v,temu_inicio=request.args.get('temu_inicio',''),temu_fim=request.args.get('temu_fim','')) }}#pedidos">
+{{ n }}
+</a>
+
+{% endfor %}
+</div>
+
+{% set grupos = [
+    ('temu_pendentes','Faturados','pendentes'),
+    ('temu_expedidos','Prontos para envio','expedidos'),
+    ('temu_shopmix','Shop Mix confirmados','shopmix'),
+    ('temu_processando','Em processamento','processando'),
+    ('temu_erros','Erros','erros'),
+    ('temu_conferir','A conferir','conferir'),
+    ('temu_enviados','Enviados / entregues','enviados'),
+    ('temu_fora','Fora do fluxo','fora')
+] %}
+
+<div id="zetro-resumo-expedicao" class="log-cards" style="margin-bottom:16px">
+{% for v,n,g in grupos %}
+
+{% if temu_totais[g] or request.args.get('logistica_status')==v
+or (visao=='temu' and g in ['pendentes','expedidos','conferir']) %}
+
+<a class="log-card"
+style="{{ 'background:#1d4ed8' if request.args.get('logistica_status')==v else '' }}"
+href="{{ url_for('home',habilitado=request.args.get('habilitado',''),visao=visao,canal=request.args.get('canal',''),busca=request.args.get('busca',''),logistica_status=v if request.args.get('logistica_status')!=v else '',temu_inicio=request.args.get('temu_inicio',''),temu_fim=request.args.get('temu_fim','')) }}#pedidos">
+
+<small>{{ n }}</small>
+<h2>{{ temu_totais[g] }}</h2>
+</a>
+
+{% endif %}
+{% endfor %}
+</div>
+
+<form method="GET" action="/#pedidos"
+      style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
+
+    <input type="hidden" name="visao" value="{{ visao }}">
+    <input name="busca"
+        placeholder="Pesquisar pedido ou SKU"
+        value="{{ request.args.get('busca','') }}"
+        style="width:240px;margin:0">
+
+    {% if visao=='temu' %}
+    <input type="hidden" name="canal" value="Temu">
+    {% else %}
+    <select name="canal" class="filtro">
+        <option value="">Todos os marketplaces</option>
+        {% for canal, quantidade in canais %}
+        <option value="{{ canal }}"
+            {% if request.args.get('canal') == canal %}
+            selected{% endif %}>
+            {{ canal }}
+        </option>
+        {% endfor %}
+    </select>
+
+    {% endif %}
+
+    <select name="habilitado" class="filtro">
+        {% for v,n in [
+            ('','Todos os produtos'),
+            ('sim','Habilitados na automação'),
+            ('nao','Não habilitados')
+        ] %}
+        <option value="{{ v }}"
+            {% if request.args.get('habilitado','')==v %}selected{% endif %}>
+            {{ n }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <select name="logistica_status" class="filtro">
+        <option value="">Todos os status desta aba</option>
+        {% for v,n,g in grupos %}
+        <option value="{{ v }}" {% if request.args.get('logistica_status')==v %}selected{% endif %}>
+        {{ n }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <label>De <input type="date" name="temu_inicio" value="{{ request.args.get('temu_inicio','') }}" class="filtro" style="margin:0;width:auto"></label>
+    <label>Até <input type="date" name="temu_fim" value="{{ request.args.get('temu_fim','') }}" class="filtro" style="margin:0;width:auto"></label>
+
+    <button>Filtrar</button>
+    <a href="/#pedidos"
+       style="padding:12px;color:#94a3b8">
+       Limpar filtros
+    </a>
+</form>
+
+<style>
+.filtro{
+    background:#0f172a;
+    color:#f1f5f9;
+    border:1px solid #475569;
+    border-radius:7px;
+    padding:10px;
+}
+</style>
+
+        
+{% for categoria, mensagem in get_flashed_messages(
+    with_categories=true
+) %}
+<p style="color:{{ '#4ade80' if categoria == 'success'
+                   else '#f87171' }}">
+    {{ mensagem }}
+</p>
+{% endfor %}
+
+<form id="logistica-lote"
+      method="POST"
+      action="/logistica/status"
+      class="log-lote">
+
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+
+    <input type="hidden" name="pagina"
+           value="{{ paginacao.pagina }}">
+
+    {% for campo in [
+        'canal', 'destino', 'busca', 'logistica_status'
+    ] %}
+    <input type="hidden" name="{{ campo }}"
+           value="{{ request.args.get(campo,'') }}">
+    {% endfor %}
+
+    <select name="novo_status" class="filtro" required>
+        <option value="">Alterar status dos selecionados</option>
+        <option value="A conferir">A conferir</option>
+        <option value="Aguardando">Aguardando expedição</option>
+        <option value="Expedido">Expedição registrada</option>
+        <option value="Postado">Postagem confirmada</option>
+    </select>
+
+    <button onclick="return confirmarLote()">
+        Aplicar aos selecionados
+    </button>
+
+    
+    <button type="submit"
+            formaction="/shopmix/envio-manual"
+            formnovalidate
+            onclick="return confirmarShopMix()">
+        Enviar para Shop Mix
+    </button>
+
+    <small id="total-selecionados">0 selecionados</small>
+
+{% if true %}
+    <input type="hidden" name="habilitado" value="{{ request.args.get('habilitado','') }}">
+    <input type="hidden" name="visao" value="{{ visao }}">
+    <input type="hidden" name="temu_inicio" value="{{ request.args.get('temu_inicio','') }}">
+    <input type="hidden" name="temu_fim" value="{{ request.args.get('temu_fim','') }}">
+{% endif %}
+</form>
+
+<script>
+function contarSelecionados(){
+    const total = document.querySelectorAll(
+        'input[name="pedido_ids"]:checked'
+    ).length;
+
+    document.getElementById(
+        'total-selecionados'
+    ).textContent = total + ' selecionados';
+}
+
+function selecionarTodos(elemento){
+    document.querySelectorAll(
+        'input[name="pedido_ids"]'
+    ).forEach(c => c.checked = elemento.checked);
+
+    contarSelecionados();
+}
+
+
+function confirmarShopMix(){
+    const n=document.querySelectorAll(
+        'input[name="pedido_ids"]:checked'
+    ).length;
+
+    if(!n){
+        alert('Selecione pelo menos um pedido.');
+        return false;
+    }
+
+    return confirm(
+        'Autoriza o processamento e a compra Shop Mix de '
+        +n+' pedido(s)?'
+    );
+}
+
+function confirmarLote(){
+    const total = document.querySelectorAll(
+        'input[name="pedido_ids"]:checked'
+    ).length;
+
+    if(total === 0){
+        alert('Selecione pelo menos um pedido.');
+        return false;
+    }
+
+    return confirm(
+        'Confirma a alteração de status de '
+        + total + ' pedido(s)?'
+    );
+}
+</script>
+
+
+<table class="zetro-pedidos-mobile">
+            <tr class="zetro-mobile-cabecalho">
+                <th>
+        <input type="checkbox"
+               title="Selecionar todos desta pagina"
+               onchange="selecionarTodos(this)">
+    </th>
+    <th>Pedido</th><th>Data do pedido</th><th>Marketplace</th>
+                <th>Produtos da NF</th>
+    
+    
+    <th>Status operacional</th><th>Prazo de despacho</th><th>Destino</th>
+            </tr>
+
+            {% for p in pedidos %}
+            <tr>
+                <td>
+        <input type="checkbox"
+               name="pedido_ids"
+               value="{{ p.id }}"
+               form="logistica-lote"
+               onchange="contarSelecionados()">
+
+        <input type="hidden"
+               name="nf_{{ p.id }}"
+               value="{{ p.nota_fiscal }}"
+               form="logistica-lote">
+    </td>
+    <td>
+    {{ p.numero }}
+
+    {% if p.envio_manual %}
+        <br>
+        {% if p.temu_compra=='COMPRA_CONFIRMADA' %}
+            <small class="green">Envio confirmado</small>
+        {% elif p.envio_manual=='PENDENTE' %}
+            <small class="yellow">Envio solicitado</small>
+        {% elif p.envio_manual=='PROCESSANDO' %}
+            <small class="blue">Processando</small>
+        {% elif p.envio_manual=='CONFIRMADO' %}
+            <small>Solicitação concluída</small>
+        {% else %}
+            <small class="error"
+                   title="{{ p.envio_manual_detalhe or '' }}">
+                Revisar envio
+            </small>
+        {% endif %}
+    {% endif %}
+</td>
+                <td>{{ p.data_pedido | data_br }}</td>
+                <td>{{ p.marketplace }}</td>
+                
+<td>
+    <details>
+        <summary style="color:#60a5fa;cursor:pointer;
+                        white-space:nowrap">
+            {{ p.itens | length }}
+            {{ 'item' if p.itens | length == 1 else 'itens' }}
+        {% if p.itens %}
+        <span class="zetro-mobile-produto">
+            {{ p.itens[0].descricao or p.itens[0].sku }}
+            {% if p.itens | length > 1 %}
+                (+{{ p.itens | length - 1 }})
+            {% endif %}
+        </span>
+        {% endif %}
+    
+        </summary>
+
+        <div style="margin-top:10px;background:#0f172a;
+                    padding:12px;border-radius:8px;
+                    min-width:180px;max-width:280px">
+
+            {% for item in p.itens %}
+                <div style="padding:8px 0;
+                            border-bottom:1px solid #334155">
+
+                    <strong>
+                        {{ item.descricao or 'Sem descrição' }}
+                    </strong>
+
+                    <p><small>
+                        SKU: {{ item.sku or 'Sem SKU' }}
+                    </small></p>
+
+                    <small>
+                        Quantidade: {% if item.temu_quantidade_invalida is defined %}Não informada{% else %}{{ item.quantidade | round(4) | string | replace('.0', '') if item.quantidade == item.quantidade | int else item.quantidade }}{% endif %} kit(s)
+                    </small>
+
+                </div>
+            {% else %}
+                <small>Itens fiscais ainda não disponíveis.</small>
+            {% endfor %}
+
+        </div>
+    </details>
+    {% if p.habilitado==1 %}
+        <small class="green">Habilitado</small>
+    {% elif p.habilitado==0 %}
+        <small>Não habilitado</small>
+    {% else %}
+        <small class="yellow">A conferir</small>
+    {% endif %}
+</td>
+
+
+
+    
+    
+    <td>
+        {% if p.temu_grupo is defined %}
+        {% set nomes_temu = {
+            'pendentes':'Faturado',
+            'expedidos':'Pronto para envio',
+            'shopmix':'Encaminhado à Shop Mix',
+            'erros':'Erro / operação incerta',
+            'processando':'Em processamento',
+            'conferir':'A conferir',
+            'enviados':'Enviado / entregue',
+            'fora':'Fora do fluxo'
+        } %}
+        <span class="log-status">
+            {% if p.temu_compra=='ETIQUETA_BLOQUEADA' %}
+        Erro de etiqueta
+    {% elif p.temu_compra=='COMPRA_INCERTA' %}
+        Compra incerta
+    {% else %}
+        {{ nomes_temu[p.temu_grupo] }}
+    {% endif %}
+        </span>
+        {% if p.temu_compra=='COMPRA_CONFIRMADA' and p.ordem_shopmix %}
+        <br><small>Compra nº {{ p.ordem_shopmix }}</small>
+        {% endif %}
+        {% if p.temu_compra and p.temu_grupo != 'shopmix' %}
+        <br><small>{{ p.temu_compra }}</small>
+        {% endif %}
+        <details>
+        <summary>Detalhes</summary>
+        <small>
+        Tiny: {{ p.status_nome }}<br>
+        ZETRO: {{ p.status_logistico }}
+        {% if p.consulta_temu %}
+        <br>Consulta Temu (UTC): {{ p.consulta_temu }}
+        {% endif %}
+        </small>
+        </details>
+        {% else %}
+<span class="log-status"
+              data-status="{{ p.status_logistico }}">
+
+            {{ log_status.get(
+                p.status_logistico,
+                p.status_logistico
+            ) }}
+
+        </span>
+{% endif %}
+    </td>
+                
+                <td>{{ p.prazo_despacho | data_br }}</td>
+                
+<td>
+    <div class="destino-linha">
+
+    <strong>
+    {% if p.temu_compra=='COMPRA_CONFIRMADA' %}
+        Shop Mix
+    {% elif p.exp_destino %}
+        {{ 'Própria' if p.exp_destino=='Propria' else p.exp_destino }}
+    {% elif p.temu_compra %}
+        Shop Mix · operação registrada
+    {% else %}
+        A definir
+    {% endif %}
+    </strong>
+
+    {% if p.destino_manual %}
+    <small>Escolha manual: {{ p.destino_manual }}</small>
+    {% endif %}
+
+    <details>
+    <summary style="cursor:pointer">Alterar destino</summary>
+<form method="POST" action="/pedido/excecao">
+
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="pedido_id" value="{{ p.id }}">
+        <input type="hidden" name="pagina"
+               value="{{ paginacao.pagina }}">
+        <input type="hidden" name="canal"
+               value="{{ request.args.get('canal','') }}">
+        <input type="hidden" name="logistica_status"
+        value="{{ request.args.get('logistica_status','') }}">
+
+    <input type="hidden" name="destino_filtro"
+               value="{{ request.args.get('destino','') }}">
+        <input type="hidden" name="busca"
+               value="{{ request.args.get('busca','') }}">
+
+        <select name="destino_manual" class="filtro">
+
+            {% for v,n in [
+                ('','Automático'),
+                ('Shop Mix','Shop Mix'),
+                ('Propria','Expedição própria'),
+                ('Revisao','Revisão manual')
+            ] %}
+
+            <option value="{{ v }}"
+                {% if (p.destino_manual or '') == v %}
+                selected{% endif %}>
+                {{ n }}
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+        <button style="padding:8px;margin-top:6px">
+            Salvar
+        </button>
+
+    {% if true %}
+    <input type="hidden" name="habilitado" value="{{ request.args.get('habilitado','') }}">
+    <input type="hidden" name="visao" value="{{ visao }}">
+    <input type="hidden" name="temu_inicio" value="{{ request.args.get('temu_inicio','') }}">
+    <input type="hidden" name="temu_fim" value="{{ request.args.get('temu_fim','') }}">
+{% endif %}
+</form></details></div><div class="destino-motivo"><p><small>
+        {{ 'Exceção manual' if p.destino_manual
+        and p.motivo not in [
+            'Sem NF vinculada',
+            'Aguardando itens da NF'
+        ]
+            else p.motivo }}
+    </small></p></div>
+</td>
+
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8">Nenhum pedido nesta seleção.</td>
+            </tr>
+            {% endfor %}
+
+        </table>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 0">
+    <small>{{ paginacao.inicio }}–{{ paginacao.fim }} de {{ paginacao.total }} · Página {{ paginacao.pagina }} de {{ paginacao.paginas }}</small>
+    <div style="display:flex;gap:12px">
+    {% for pg,rotulo in [(paginacao.pagina-1,'Anterior'),(paginacao.pagina+1,'Próxima')] %}
+        {% if pg >= 1 and pg <= paginacao.paginas %}
+        <a href="{{ url_for('home',habilitado=request.args.get('habilitado',''),pagina=pg,visao=visao,canal=request.args.get('canal',''),busca=request.args.get('busca',''),logistica_status=request.args.get('logistica_status',''),temu_inicio=request.args.get('temu_inicio',''),temu_fim=request.args.get('temu_fim','')) }}#pedidos" style="color:#93c5fd">{{ rotulo }}</a>
+        {% endif %}
+    {% endfor %}
+    </div>
+</div>
+
+    </div>
+
+
+    <details class="panel"><summary>Pedidos por marketplace</summary>
+
+        {% for canal, quantidade in canais %}
+        <div style="display:flex;align-items:center;
+                    gap:15px;margin:15px 0">
+            <span style="width:120px">{{ canal }}</span>
+
+            <div style="flex:1;background:#334155;
+                        border-radius:5px;overflow:hidden">
+                <div style="height:18px;background:#2563eb;
+                width:{{ quantidade * 100 / (indicadores.total or 1) }}%">
+                </div>
+            </div>
+
+            <strong>{{ quantidade }}</strong>
+        </div>
+        {% endfor %}
+    </details>
+    <details class="panel"><summary>Infraestrutura</summary>
+        <p class="green">Flask: Online</p>
+        <p class="green">SQLite: Online</p>
+        <p class="green">Tiny: Dados importados</p>
+        <p><small>n8n: Integração opcional</small></p>
+        <p class="yellow">Playwright: Aguardando instalação</p>
+    </details>
+</main>
+{% endif %}
+
+<style>
+@media(min-width:769px){
+    .zetro-total-grid{
+        grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    }
+}
+@media(max-width:768px){
+    .zetro-total-grid{
+        grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+
+
+    const pai = document.getElementById(
+        'zetro-resumo-expedicao'
+    );
+
+    if(!pai) return;
+
+    const marketplaces = {{ (temu_totais or {}).get('calc_marketplaces',[]) | tojson }};
+
+    const fat = marketplaces.reduce(
+        (s,m) => s + m.faturados, 0
+    );
+
+    const pro = marketplaces.reduce(
+        (s,m) => s + m.prontos, 0
+    );
+
+    const tem = marketplaces.reduce(
+        (s,m) => s + m.temu, 0
+    );
+
+    const total = {{ (temu_totais or {}).get('total_a_expedir',0) }};
+
+    function criarCard(rotulo,valor,cor){
+
+        const card = document.createElement('div');
+        card.className = 'log-card';
+
+        const nome = document.createElement('small');
+        nome.textContent = rotulo;
+
+        const numero = document.createElement('h2');
+        numero.textContent = valor;
+        numero.style.color = cor;
+
+        card.appendChild(nome);
+        card.appendChild(numero);
+
+        return card;
+    }
+
+    function localizar(rotulo){
+
+        return Array.from(pai.children).find(
+            el => {
+                const nome = el.querySelector('small');
+                return nome && nome.textContent.trim() === rotulo;
+            }
+        );
+    }
+
+    // Remover os dois contadores operacionais antigos.
+
+    ['Faturados','Prontos para envio'].forEach(
+        nome => {
+            const card = localizar(nome);
+            if(card) card.remove();
+        }
+    );
+
+    // Utilizar os contadores validados.
+
+    pai.prepend(
+        criarCard('Faturados',fat,'#f1f5f9'),
+        criarCard('Prontos para envio',pro,'#f1f5f9')
+    );
+
+    let erros = localizar('Erros');
+
+    if(!erros){
+        erros = criarCard('Erros',0,'#f87171');
+        pai.appendChild(erros);
+    }
+
+    const temuCard = criarCard(
+        'Temu',tem,'#fbbf24'
+    );
+
+
+    const qtdErros = Number(
+        erros.querySelector('h2')?.textContent.trim() || 0
+    );
+
+    const alerta = document.createElement('a');
+    alerta.id = 'zetro-alerta-erros-final';
+
+    const destinoErros = new URL(window.location.href);
+    destinoErros.searchParams.set('visao','erros');
+    destinoErros.searchParams.delete('logistica_status');
+    destinoErros.searchParams.delete('pagina');
+    destinoErros.hash = 'pedidos';
+
+    alerta.href = destinoErros.toString();
+
+    alerta.style.cssText =
+        'display:flex;align-items:center;' +
+        'justify-content:space-between;' +
+        'gap:10px;padding:10px 14px;' +
+        'margin-bottom:12px;border-radius:8px;' +
+        'text-decoration:none;font-size:13px;' +
+        'font-weight:bold;' +
+        (qtdErros > 0
+            ? 'background:#450a0a;color:#fca5a5;border:1px solid #991b1b'
+            : 'background:#052e16;color:#86efac;border:1px solid #166534');
+
+    const mensagem = document.createElement('span');
+
+    mensagem.textContent = qtdErros > 0
+        ? '⚠ ' + qtdErros + (
+            qtdErros === 1
+            ? ' pedido com erro'
+            : ' pedidos com erro'
+        )
+        : '✓ Nenhum erro registrado';
+
+    const link = document.createElement('small');
+
+    link.textContent = qtdErros > 0
+        ? 'Ver erros ›'
+        : '';
+
+    link.style.color = 'inherit';
+
+    alerta.appendChild(mensagem);
+    alerta.appendChild(link);
+
+    erros.remove();
+
+
+    const caixaAlerta = document.createElement('div');
+
+    caixaAlerta.style.cssText =
+        'display:flex;align-items:stretch;' +
+        'gap:6px;margin-bottom:12px';
+
+    alerta.style.flex = '1';
+    alerta.style.marginBottom = '0';
+
+    const fecharAlerta = document.createElement('button');
+
+    fecharAlerta.type = 'button';
+    fecharAlerta.textContent = '×';
+    fecharAlerta.title = 'Fechar alerta';
+    fecharAlerta.setAttribute(
+        'aria-label','Fechar alerta'
+    );
+
+    fecharAlerta.style.cssText =
+        'background:#450a0a;color:#fca5a5;' +
+        'border:1px solid #991b1b;' +
+        'border-radius:8px;font-size:22px;' +
+        'padding:6px 14px;cursor:pointer';
+
+    fecharAlerta.onclick = function(){
+        caixaAlerta.remove();
+    };
+
+    caixaAlerta.appendChild(alerta);
+    caixaAlerta.appendChild(fecharAlerta);
+
+    pai.before(caixaAlerta);
+
+    pai.appendChild(temuCard);
+
+
+    const totalCard = criarCard(
+        'Total a expedir',total,'#4ade80'
+    );
+
+    totalCard.style.borderColor = '#4ade80';
+
+    pai.appendChild(totalCard);
+
+    // Painel compacto por marketplace.
+
+    const painel = document.createElement('section');
+    painel.className = 'zetro-marketplace-resumo';
+
+    const titulo = document.createElement('strong');
+    titulo.textContent = 'A expedir por marketplace';
+
+    painel.appendChild(titulo);
+
+    const grade = document.createElement('div');
+    grade.className = 'zetro-marketplace-grade';
+
+    marketplaces.forEach(function(m){
+
+        const item = document.createElement('div');
+        item.className = 'zetro-marketplace-item';
+
+        const nome = document.createElement('small');
+        nome.textContent = m.marketplace;
+
+        const valor = document.createElement('strong');
+        valor.textContent = m.total;
+
+        item.appendChild(nome);
+        item.appendChild(valor);
+        grade.appendChild(item);
+    });
+
+    painel.appendChild(grade);
+
+    const memoria = document.createElement('div');
+    memoria.className = 'zetro-memoria-resumo';
+
+    memoria.textContent =
+        fat + ' faturados + ' +
+        pro + ' prontos + ' +
+        tem + ' Temu = ' + total;
+
+
+
+    pai.after(painel);
+
+});
+</script>
+
+<style id="zetro-accordion-v1">
+
+.zetro-accordion{
+    background:#1e293b;
+    border:1px solid #334155;
+    border-radius:9px;
+    margin:10px 0;
+    min-width:0;
+}
+
+.zetro-accordion > summary{
+    padding:12px 16px;
+    cursor:pointer;
+    font-weight:bold;
+    font-size:14px;
+    color:#e2e8f0;
+}
+
+.zetro-accordion > summary:hover{
+    background:#334155;
+    border-radius:9px;
+}
+
+.zetro-accordion[open] > summary{
+    border-bottom:1px solid #334155;
+}
+
+.zetro-accordion > .panel{
+    border:0;
+    margin:0 !important;
+}
+
+.zetro-accordion > .cards{
+    padding:12px;
+}
+
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+
+    function recolher(elemento,titulo){
+
+        if(!elemento) return;
+
+        if(elemento.closest('details')) return;
+
+        if(elemento.querySelector(
+            '#pedidos, #logistica-lote, input[name="pedido_ids"]'
+        )) return;
+
+        const detalhes = document.createElement('details');
+        detalhes.className = 'zetro-accordion';
+
+        const resumo = document.createElement('summary');
+        resumo.textContent = titulo;
+
+        detalhes.appendChild(resumo);
+
+        elemento.parentNode.insertBefore(
+            detalhes,elemento
+        );
+
+        detalhes.appendChild(elemento);
+    }
+
+    const titulos = [
+        'Financeiro Shop Mix',
+        'Operações',
+        'Controle logístico ZETRO',
+        'Pedidos por marketplace',
+        'Infraestrutura'
+    ];
+
+    document.querySelectorAll(
+        'main h2, main h3, main h4'
+    ).forEach(function(h){
+
+        const titulo = h.textContent.trim();
+
+        if(titulos.includes(titulo)){
+
+            const painel = h.closest('.panel,section');
+
+            recolher(painel,titulo);
+        }
+    });
+
+    document.querySelectorAll(
+        'main .cards'
+    ).forEach(function(cards){
+
+        if(cards.textContent.includes(
+            'Pedidos importados'
+        )){
+            recolher(cards,'Indicadores gerais');
+        }
+    });
+
+});
+</script>
+</body>
+</html>

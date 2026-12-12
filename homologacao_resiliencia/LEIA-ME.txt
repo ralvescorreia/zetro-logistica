@@ -1,0 +1,53 @@
+ZETRO — HOMOLOGAÇÃO ISOLADA DE RESILIÊNCIA (10/12/2026)
+
+Arquivos novos; não substituem os três scripts em uso.
+Coloque os três .py na raiz ~/zetro-logistica, onde estão tiny_client.py,
+expedicao.py, credenciais_shopmix.py, monitor_vps.py e instance/zetro.db.
+Não reinicie o Gunicorn. Não instale dependências novas se o ambiente atual funciona.
+
+1. cd ~/zetro-logistica && source venv/bin/activate
+2. python -m py_compile resiliencia_shopmix.py teste_resiliente.py testes_resiliencia.py
+3. python testes_resiliencia.py
+4. python teste_resiliente.py --total 1
+5. Se aprovado, python teste_resiliente.py --total 5
+6. Após aprovação, python teste_resiliente.py --total 20
+
+Testes locais: 9 casos aprovados no ambiente de desenvolvimento, usando
+Chromium com DOM artificial e navegação simulada, sem rede externa.
+Não equivalem a homologação na Shop Mix real. O teste de navegador usa o
+Chromium instalado pelo Playwright; opcionalmente CHROMIUM_TESTE pode apontar
+para um executável local. Nenhuma credencial é necessária para os testes locais.
+
+O teste real usa o manifesto de cinco casos já existente em
+/tmp/zetro_carga_4d5demm0/manifesto.json, as credenciais configuradas e as
+mesmas chamadas de leitura do Tiny. Quantidade 1 no manifesto de teste;
+quantidades 2 e 3 verificadas apenas no DOM artificial.
+
+Controle: flock no mesmo instance/auditoria_shopmix/robo.lock. Um pedido
+por vez, reutilizando o navegador enquanto houver sessão válida. Até duas
+sessões por pedido, até dois formulários por sessão, duas ou três tentativas
+locais por etapa. Falha de autenticação persistente preserva os demais casos
+como PENDENTE; erros individuais não interrompem automaticamente o lote.
+As esperas e tentativas são limitadas por operação, não há watchdog global.
+O relatório é gravado após cada mudança de estado em
+instance/homologacao_resiliente/<id>/relatorio.json; contém casos OK, ERRO,
+EM_EXECUCAO ou PENDENTE, métricas e quantidade de aberturas do navegador.
+Em caso de reinício, o relatório preserva a situação, mas não há retomada
+automática de produção nem agendador implementado.
+
+SEGURANÇA: nenhum clique em Finalizar Compra ou Sim, comprar. Nenhuma nova
+expedição, baixa de estoque ou alteração de pedidos implementada. O banco
+operacional é aberto somente para leitura de vínculos. Não há bloqueio de
+requisições na sessão real; o DOM artificial não utiliza rede. Arquivos de
+etiqueta e capturas contêm dados pessoais: não compartilhe sem anonimizar.
+
+Novas validações que devem ser verificadas no DOM real: data-idsku/name do
+campo de quantidade iguais ao ID do link; confirmação da etiqueta com
+prévia visível no painel Etiqueta recortada, proporção compatível e botão
+de confirmação não visível. Não flexibilize essas validações às cegas se
+falharem. Não equivalem à validação de pagamento nem à reconciliação de ID.
+
+A versão em produção não foi alterada. Para retornar ao fluxo anterior,
+execute o teste_carga_integrado.py original. Não há alteração no scheduler,
+monitoramento Telegram, regras de estoque ou compras. Não habilitar compras
+até homologar o saldo, a confirmação e a reconciliação de resultados incertos.

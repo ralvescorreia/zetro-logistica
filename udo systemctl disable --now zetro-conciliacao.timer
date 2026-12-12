@@ -1,0 +1,32 @@
+[0;1;34m# ]8;;file://instance-20260711-1805/etc/systemd/system/zetro-conciliacao.service/etc/systemd/system/zetro-conciliacao.service]8;;[0m
+[0;1;36m[Unit][0m
+Description=ZETRO - conciliacao diaria de compras Shop Mix
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=3600
+StartLimitBurst=6
+[0;1;38;5;245m[0m
+[0;1;36m[Service][0m
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/zetro-logistica
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/ubuntu/zetro-logistica/venv/bin/python /home/ubuntu/zetro-logistica/operacao.py --conciliar-compras
+TimeoutStartSec=3600
+UMask=0077
+Restart=no
+RestartForceExitStatus=75
+RestartSec=300
+
+[0;1;34m# ]8;;file://instance-20260711-1805/etc/systemd/system/zetro-conciliacao.timer/etc/systemd/system/zetro-conciliacao.timer]8;;[0m
+[0;1;36m[Unit][0m
+Description=ZETRO - conciliacao as 20h
+[0;1;38;5;245m[0m
+[0;1;36m[Timer][0m
+OnCalendar=*-*-* 20:00:00 America/Sao_Paulo
+Persistent=true
+AccuracySec=30s
+Unit=zetro-conciliacao.service
+[0;1;38;5;245m[0m
+[0;1;36m[Install][0m
+WantedBy=timers.target

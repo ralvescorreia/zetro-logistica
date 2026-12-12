@@ -1,0 +1,63 @@
+<div style="display:flex;justify-content:space-between;
+align-items:center;flex-wrap:wrap;gap:15px;margin-top:25px">
+
+    <small>
+        Exibindo {{ paginacao.inicio }} a {{ paginacao.fim }}
+        de {{ paginacao.total }} registros
+    </small>
+
+    <div style="display:flex;gap:6px;align-items:center">
+
+        {% if paginacao.pagina > 1 %}
+        <a href="{{ url_for(request.endpoint,
+            pagina=paginacao.pagina-1,
+            busca=request.args.get('busca') or None,
+        canal=request.args.get('canal') or None,
+        destino=request.args.get('destino') or None,
+    logistica_status=request.args.get('logistica_status') or None) }}"
+            style="background:#334155;color:white;padding:10px;
+            border-radius:6px;text-decoration:none">
+            Anterior
+        </a>
+        {% endif %}
+
+        {% for n in range(
+            [1, paginacao.pagina-2]|max,
+            [paginacao.paginas+1, paginacao.pagina+3]|min
+        ) %}
+
+        <a href="{{ url_for(request.endpoint,
+            pagina=n,
+            busca=request.args.get('busca') or None,
+        canal=request.args.get('canal') or None,
+        destino=request.args.get('destino') or None,
+    logistica_status=request.args.get('logistica_status') or None) }}"
+            style="background:{{ '#2563eb' if n == paginacao.pagina
+            else '#334155' }};
+            color:white;padding:10px 14px;
+            border-radius:6px;text-decoration:none">
+            {{ n }}
+        </a>
+
+        {% endfor %}
+
+        {% if paginacao.pagina < paginacao.paginas %}
+        <a href="{{ url_for(request.endpoint,
+            pagina=paginacao.pagina+1,
+            busca=request.args.get('busca') or None,
+        canal=request.args.get('canal') or None,
+        destino=request.args.get('destino') or None,
+    logistica_status=request.args.get('logistica_status') or None) }}"
+            style="background:#334155;color:white;padding:10px;
+            border-radius:6px;text-decoration:none">
+            Próxima
+        </a>
+        {% endif %}
+
+    </div>
+
+    <small>
+        Página {{ paginacao.pagina }} de {{ paginacao.paginas }}
+    </small>
+
+</div>

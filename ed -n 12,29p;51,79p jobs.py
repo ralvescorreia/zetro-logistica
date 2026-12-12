@@ -1,0 +1,1 @@
+ExecStart={ path=/home/ubuntu/zetro-logistica/venv/bin/gunicorn ; argv[]=/home/ubuntu/zetro-logistica/venv/bin/gunicorn --workers 1 --bind 127.0.0.1:8090 app:app ; ignore_errors=no ; start_time=[Wed 2026-12-09 23:06:49 UTC] ; stop_time=[n/a] ; pid=2536439 ; code=(null) ; status=0/0 }

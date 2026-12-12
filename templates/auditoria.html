@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<title>ZETRO | Auditoria Playwright</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+    background:#0f172a;
+    color:#f1f5f9;
+    font-family:Arial,sans-serif;
+    margin:0;
+    padding:30px;
+}
+.panel{
+    background:#1e293b;
+    border:1px solid #334155;
+    border-radius:12px;
+    padding:22px;
+    margin:20px 0;
+}
+a{color:#60a5fa}
+small{color:#94a3b8}
+.etapa{
+    display:flex;
+    align-items:center;
+    gap:20px;
+    padding:13px 0;
+    border-bottom:1px solid #334155;
+}
+.hora{
+    color:#94a3b8;
+    min-width:155px;
+}
+.mensagem{flex:1}
+.green{color:#4ade80}
+.yellow{color:#fbbf24}
+.red{color:#f87171}
+img{
+    width:100%;
+    max-width:1000px;
+    border:1px solid #475569;
+    border-radius:8px;
+    margin-top:15px;
+}
+
+.registros-scroll{
+    max-height:400px;
+    overflow-y:auto;
+    padding-right:8px;
+}
+details summary{
+    cursor:pointer;
+}
+details summary:hover{
+    color:#60a5fa;
+}
+.playwright-execucao{
+    margin:12px 0;
+    padding:16px;
+    border:1px solid #334155;
+    border-radius:8px;
+}
+</style>
+
+</head>
+
+<body>
+
+<a href="/">← Voltar ao Dashboard</a>
+
+<h1>Central de Auditoria</h1><a href="/auditoria">Atualizar registros</a>
+
+<small>
+    Auditoria operacional · Shop Mix · Playwright
+</small>
+
+<div class="panel">
+    <strong class="green">Modo simulação</strong>
+    <p>Nenhuma compra será finalizada.</p>
+</div>
+
+
+<div class="panel">
+    <h2>Auditoria operacional</h2>
+    <small>Ultimos 50 registros por categoria</small>
+
+    <p>
+        <input id="buscaAuditoria"
+               placeholder="Pesquisar pedido, NF, status..."
+               oninput="filtrarAuditoria()"
+               style="width:100%;max-width:450px;
+               padding:12px;background:#0f172a;
+               color:white;border:1px solid #475569;
+               border-radius:8px">
+    </p>
+
+    {% for nome, grupo in registros.items() %}
+
+    <details style="margin:15px 0;padding:15px;
+                    border:1px solid #334155;
+                    border-radius:8px">
+
+        <summary style="cursor:pointer;font-weight:bold">
+            {{ nome }} ({{ grupo.registros|length }})
+        </summary>
+
+        {% if grupo.erro %}
+        <p class="yellow">
+            Fonte indisponivel: {{ grupo.erro }}
+        </p>
+        {% endif %}
+
+        <div class="registros-scroll">
+{% for r in grupo.registros %}
+        <div class="etapa registro-operacional">
+
+            <small class="hora">
+                {{ r.horario or 'Sem horario' }}
+            </small>
+
+            <div class="mensagem">
+                <strong>{{ r.referencia }}</strong>
+                <br>
+                <small>{{ r.detalhe }}</small>
+            </div>
+
+            <strong class="{{
+                'red' if 'erro' in r.situacao|lower
+                    or 'incerto' in r.situacao|lower
+                    or 'falha' in r.situacao|lower
+                else 'green' if r.situacao in
+                    ['Concluido','Expedido']
+                else 'yellow'
+            }}">
+                {{ r.situacao }}
+            </strong>
+
+        </div>
+        {% else %}
+        <p><small>Nenhum registro disponivel.</small></p>
+        {% endfor %}
+</div>
+
+    </details>
+
+    {% endfor %}
+</div>
+
+<script>
+function filtrarAuditoria(){
+    const q = document.getElementById(
+        'buscaAuditoria'
+    ).value.toLowerCase();
+
+    document.querySelectorAll(
+        '.registro-operacional'
+    ).forEach(r => {
+        const visivel = r.textContent.toLowerCase().includes(q);
+        r.style.display = visivel ? '' : 'none';
+
+        if(q && visivel){
+            r.closest('details').open = true;
+        }
+    });
+}
+</script>
+
+<details class="panel">
+<summary><strong>Auditoria Playwright</strong></summary>
+
+{% for execucao in execucoes %}
+
+<details class="playwright-execucao">
+<summary><strong>{{ execucao.sku }}</strong> | {{ execucao.status }}</summary>
+
+    <p class="{{
+        'green' if execucao.status == 'Concluido'
+        else 'red' if execucao.status == 'Erro'
+        else 'yellow'
+    }}">
+        {{ execucao.status }}
+    </p>
+
+    {% for etapa in execucao.etapas %}
+
+    <div class="etapa">
+
+        <small class="hora">{{ etapa.horario }}</small>
+
+        <span class="mensagem">
+            {{ etapa.mensagem }}
+        </span>
+
+        {% if etapa.imagem %}
+        <a target="_blank" rel="noopener"
+           href="/auditoria/imagem/{{ execucao.id }}/{{ etapa.imagem }}">
+            Ver captura
+        </a>
+        {% endif %}
+
+    </div>
+
+    {% endfor %}
+
+    {% if loop.first %}
+
+        {% set imagens = execucao.etapas
+            | selectattr('imagem') | list %}
+
+        {% if imagens %}
+        <h3>Última captura de tela</h3>
+
+        <img loading="lazy" src="/auditoria/imagem/{{ execucao.id }}/{{ imagens[-1].imagem }}">
+
+        {% endif %}
+
+    {% endif %}
+
+</details>
+
+{% else %}
+
+<div class="panel">
+    Nenhuma automação executada.
+</div>
+
+{% endfor %}
+
+</details>
+
+</body>
+</html>

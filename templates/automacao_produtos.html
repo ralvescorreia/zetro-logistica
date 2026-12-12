@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZETRO | Automação de produtos</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0f172a;color:#f1f5f9;
+font-family:Arial;padding:20px}
+main{max-width:1200px;margin:auto}
+table{width:100%;border-collapse:collapse}
+td,th{padding:14px;text-align:left;border-bottom:1px solid #334155}
+button{background:#2563eb;color:white;padding:10px;
+border:0;border-radius:7px;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+a{color:#60a5fa}
+.green{color:#4ade80}
+.red{color:#f87171}
+small{color:#94a3b8}
+input{padding:12px;background:#1e293b;color:white;
+border:1px solid #475569;border-radius:7px;width:100%}
+</style>
+
+<style>
+@media(max-width:768px){
+
+    main{
+        margin:0 !important;
+        padding:12px !important;
+        width:100% !important;
+        min-width:0 !important;
+    }
+
+    .panel{
+        padding:12px !important;
+        max-width:100%;
+    }
+
+    .cards{
+        grid-template-columns:
+            repeat(2,minmax(0,1fr)) !important;
+        gap:10px !important;
+    }
+
+    .zetro-produtos-card,
+    .zetro-produtos-card > tbody,
+    .zetro-produtos-card > thead{
+        display:block;
+        width:100%;
+        min-width:0 !important;
+    }
+
+    .zetro-produtos-card tr{
+        display:grid;
+        grid-template-columns:
+            repeat(2,minmax(0,1fr));
+        gap:12px;
+        background:#0f172a;
+        border:1px solid #334155;
+        border-radius:12px;
+        padding:15px;
+        margin:12px 0;
+    }
+
+    .zetro-produtos-card tr.cabecalho-mobile{
+        display:none;
+    }
+
+    .zetro-produtos-card td{
+        display:block;
+        width:auto !important;
+        min-width:0 !important;
+        max-width:100%;
+        padding:4px 0 !important;
+        border:0;
+        font-size:14px;
+        white-space:normal !important;
+        overflow-wrap:anywhere;
+    }
+
+    .zetro-produtos-card td[data-rotulo]::before{
+        content:attr(data-rotulo);
+        display:block;
+        font-size:11px;
+        color:#94a3b8;
+        margin-bottom:5px;
+        text-transform:uppercase;
+    }
+
+    .zetro-produtos-card td.campo-inteiro,
+    .zetro-produtos-card td[colspan]{
+        grid-column:1 / -1;
+    }
+
+    .zetro-produtos-card form{
+        display:flex;
+        flex-wrap:wrap;
+        gap:8px;
+        width:100%;
+    }
+
+    .zetro-produtos-card input:not([type=hidden]):not([type=checkbox]),
+    .zetro-produtos-card select,
+    .zetro-produtos-card button{
+        width:100% !important;
+        min-width:0 !important;
+        max-width:100%;
+        font-size:16px;
+        box-sizing:border-box;
+    }
+
+    .zetro-produtos-card button{
+        min-height:44px;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+
+    document.querySelectorAll(
+        'table[data-mobile-produtos]'
+    ).forEach(function(tabela){
+
+        const linhas = Array.from(tabela.rows);
+
+        const cabecalho = linhas.find(
+            r => r.querySelector('th')
+        );
+
+        if(!cabecalho) return;
+
+        const titulos = Array.from(
+            cabecalho.cells
+        ).map(c => c.textContent.trim());
+
+        if(!cabecalho.querySelector('input,button,select,a')){
+            cabecalho.classList.add('cabecalho-mobile');
+        }
+
+        linhas.forEach(function(linha){
+
+            if(linha === cabecalho) return;
+
+            Array.from(linha.cells).forEach(function(td,i){
+
+                const titulo = titulos[i] || '';
+
+                if(titulo && td.colSpan === 1){
+                    td.dataset.rotulo = titulo;
+                }
+
+                if(
+                    /descri|produto|binding|vínculo|vinculo|ação|destino/i.test(titulo)
+                    || td.querySelector('form,input,button,select')
+                ){
+                    td.classList.add('campo-inteiro');
+                }
+            });
+        });
+
+        tabela.classList.add('zetro-produtos-card');
+    });
+});
+</script>
+</head>
+<body>
+<main>
+<a href="/produtos">Voltar para Produtos</a>
+<h1>Automação de produtos</h1>
+<p class="green">{{ total }} produtos habilitados</p>
+
+{% if erro %}
+<p class="red">{{ erro }}</p>
+{% elif request.args.get('vinculado') %}
+<p class="green">Vínculo salvo com sucesso.</p>
+{% elif request.args.get('salvo') %}
+<p class="green">Configuração salva.</p>
+{% endif %}
+
+<input placeholder="Pesquisar produto ou SKU"
+       oninput="filtrar(this.value)">
+
+<div style="overflow-x:auto">
+<table data-mobile-produtos="1">
+<thead>
+<tr>
+<th>Produto</th>
+<th>SKU Tiny</th>
+<th>SKU Shop Mix</th>
+<th>Automação</th>
+<th>Ação</th>
+</tr>
+</thead>
+<tbody id="produtos">
+
+{% for p in produtos %}
+<tr>
+<td>{{ p.descricao or p.sku }}</td>
+<td>{{ p.sku }}</td>
+<td>
+{% if p.shopmix %}
+    {{ p.shopmix }}
+{% elif not p.habilitado %}
+    <form method="POST" style="display:flex;gap:6px"
+          onsubmit="return confirm('Confirmar vínculo deste SKU?')">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="sku" value="{{ p.sku }}">
+        <input type="text" name="sku_shopmix"
+               placeholder="SKU Shop Mix"
+               maxlength="200" required
+               style="min-width:180px;padding:8px">
+        <button name="acao" value="vincular">
+            Vincular
+        </button>
+    </form>
+{% else %}
+    <small>Sem vínculo</small>
+{% endif %}
+</td>
+<td>
+{% if p.habilitado %}
+<span class="green">Habilitado</span>
+{% else %}
+<small>Desabilitado</small>
+{% endif %}
+</td>
+<td>
+<form method="POST"
+      onsubmit="return confirm('Confirmar alteração na automação?')">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="sku" value="{{ p.sku }}">
+<button name="acao"
+        value="{{ 'desabilitar' if p.habilitado else 'habilitar' }}"
+        {% if not p.habilitado and not p.shopmix %}disabled{% endif %}>
+{{ 'Desabilitar' if p.habilitado else 'Habilitar' }}
+</button>
+</form>
+</td>
+</tr>
+{% endfor %}
+
+</tbody>
+</table>
+</div>
+</main>
+<script>
+function filtrar(v){
+    document.querySelectorAll('#produtos tr').forEach(r=>{
+        r.hidden=!r.textContent.toLowerCase().includes(v.toLowerCase());
+    });
+}
+</script>
+</body>
+</html>

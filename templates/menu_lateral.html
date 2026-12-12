@@ -1,0 +1,105 @@
+
+<aside id="zetro-menu-lateral" class="zetro-menu-lateral">
+    <div class="logo">ZETRO</div>
+    <small>Central Logística</small>
+
+    <style>
+    .menu-categoria{
+        font-size:10px;
+        color:#64748b;
+        letter-spacing:1.3px;
+        margin:22px 0 8px;
+        padding-left:10px;
+        font-weight:bold;
+    }
+    .menu-pendente{
+        opacity:.5;
+        cursor:default;
+    }
+    .menu-status{
+        display:block;
+        font-size:10px;
+        color:#fbbf24;
+        margin-top:4px;
+    }
+    
+.menu-grupo{
+    margin:12px 0;
+    border-bottom:1px solid #273449;
+    padding-bottom:8px;
+}
+.menu-grupo > summary{
+    cursor:pointer;
+    user-select:none;
+    padding:10px;
+    margin:0;
+    color:#94a3b8;
+    font-size:11px;
+}
+.menu-grupo > summary:hover{
+    color:#60a5fa;
+}
+.menu-grupo[open] > summary{
+    color:#e2e8f0;
+    margin-bottom:8px;
+}
+</style>
+
+    <nav>
+        <details class="menu-grupo">
+<summary class="menu-categoria">OPERAÇÃO</summary>
+
+        <a href="/" style="text-decoration:none">
+            <div class="{{ 'active' if request.path == '/' else '' }}">
+                Dashboard
+            </div>
+        </a>
+
+        <a href="/#pedidos" style="text-decoration:none">
+            <div>Pedidos</div>
+        </a>
+
+        <a href="/separacao" style="text-decoration:none">
+            <div>Separação logística</div>
+        </a>
+
+        <a href="/expedicoes?destino=Shop%20Mix"
+           style="text-decoration:none">
+            <div>
+                Shop Mix
+                <span class="menu-status">Em homologação</span>
+            </div>
+        </a>
+
+        <a href="/expedicoes?destino=Propria"
+           style="text-decoration:none">
+            <div>Expedição própria</div>
+        </a>
+
+        <div class="menu-pendente">Devoluções</div>
+
+        </details>
+<details class="menu-grupo">
+<summary class="menu-categoria">GESTÃO</summary>
+
+        <a href="/produtos" style="text-decoration:none">
+            <div>Produtos e SKUs</div>
+        </a>
+
+        <div class="menu-pendente">Estoque por depósito</div>
+        <div class="menu-pendente">Regras e exceções</div>
+
+        </details>
+<details class="menu-grupo">
+<summary class="menu-categoria">ADMINISTRAÇÃO</summary>
+
+        <a href="/auditoria" style="text-decoration:none">
+            <div>Histórico e auditoria</div>
+        </a>
+
+        <a href="/monitoramento" style="text-decoration:none"><div>Monitoramento da VPS</div></a>
+        <div class="menu-pendente">Configurações</div>
+
+    </details>
+</nav>
+</aside>

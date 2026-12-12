@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZETRO | Produtos e SKUs</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0f172a;color:#f1f5f9;
+font-family:Arial,sans-serif}
+aside{width:235px;background:#111827;position:fixed;
+height:100vh;padding:25px 18px;border-right:1px solid #334155}
+.logo{font-size:30px;font-weight:900;letter-spacing:5px}
+small{color:#94a3b8}
+nav{margin-top:35px}
+nav a,nav div{display:block;padding:14px;margin-bottom:6px;
+border-radius:8px;color:#94a3b8;text-decoration:none}
+nav .active{background:#2563eb;color:white}
+main{margin-left:235px;padding:30px}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:15px}
+.card,.panel{background:#1e293b;border:1px solid #334155;
+padding:20px;border-radius:12px}
+.card h2{font-size:32px;margin:15px 0 0}
+.panel{margin-top:25px;overflow-x:auto}
+.green{color:#4ade80}
+.blue{color:#60a5fa}
+.yellow{color:#fbbf24}
+button{background:#2563eb;color:white;border:0;
+border-radius:7px;padding:10px 15px;cursor:pointer}
+button:hover{background:#1d4ed8}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:15px;border-bottom:1px solid #334155}
+th{color:#94a3b8;font-size:13px}
+tr:hover{background:#243247}
+input,select{padding:10px;border:1px solid #475569;
+border-radius:7px;background:#0f172a;color:white}
+.busca{display:flex;gap:10px;margin-bottom:20px}
+.busca input{width:350px;max-width:75%}
+.regra{display:flex;gap:8px}
+@media(max-width:900px){
+aside{position:relative;width:100%;height:auto}
+main{margin:0;padding:15px}
+.cards{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+
+<body>
+
+<aside>
+    <div class="logo">ZETRO</div>
+    <small>Central Logística</small>
+
+    <nav>
+        <a href="/">Dashboard</a>
+        <a href="/#pedidos">Pedidos</a>
+        <a class="active" href="/produtos">Produtos e SKUs</a>
+        <a href="/expedicoes?destino=Shop%20Mix">Shop Mix</a>
+        <a href="/expedicoes?destino=Propria">Expedição própria</a>
+        <div>Devoluções</div>
+        <div>Regras e exceções</div>
+        <div>Histórico</div>
+        <div>Configurações</div>
+    </nav>
+</aside>
+
+<main>
+<div style="padding:15px">
+    <a href="/produtos/automacao"
+       style="background:#2563eb;color:white;padding:12px;
+       border-radius:7px;text-decoration:none">
+        Gerenciar automação
+    </a>
+</div>
+
+    <h1>Produtos e SKUs</h1>
+    <p><small>Defina o destino logístico dos seus produtos.</small></p>
+
+    <div class="cards">
+        <div class="card">
+            <small>SKUs identificados</small>
+            <h2>{{ indicadores.total }}</h2>
+        </div>
+        <div class="card">
+            <small>Shop Mix</small>
+            <h2 class="green">{{ indicadores.shopmix }}</h2>
+        </div>
+        <div class="card">
+            <small>Expedição própria</small>
+            <h2 class="blue">{{ indicadores.propria }}</h2>
+        </div>
+        <div class="card">
+            <small>Revisão manual</small>
+            <h2 class="yellow">{{ indicadores.revisao }}</h2>
+        </div>
+        <div class="card">
+            <small>Sem regra</small>
+            <h2>{{ indicadores.sem_regra }}</h2>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Cadastro de regras de expedição</h3>
+
+    {% if request.args.get('salvo_vinculo') %}
+    <p class="green">Vínculo atualizado com sucesso.</p>
+    {% endif %}
+
+        {% if request.args.get('salvo') %}
+            <p class="green">Regra salva com sucesso.</p>
+        {% endif %}
+
+        <form class="busca" method="GET">
+            <input name="busca"
+                   value="{{ request.args.get('busca', '') }}"
+                   placeholder="Pesquisar SKU ou produto">
+            <button>Pesquisar</button>
+        </form>
+
+        <table>
+            <tr>
+                <th>SKU</th>
+                <th>Produto</th>
+                <th>Pedidos</th>
+                <th>Unidades</th>
+                <th>Destino padrão</th><th>SKU Shop Mix</th>
+            </tr>
+
+            {% for p in produtos %}
+            <tr>
+                <td><strong>{{ p.sku }}</strong></td>
+                <td>
+                    {{ p.descricao or 'Sem descrição' }}
+
+                    {% if p.ids_produto > 1 %}
+                    <p class="yellow">
+                        SKU associado a múltiplos IDs
+                    </p>
+                    {% endif %}
+                </td>
+                <td>{{ p.pedidos }}</td>
+                <td>{{ p.quantidade }}</td>
+                <td>
+                    <form method="POST" class="regra">
+                        <input type="hidden" name="csrf"
+                               value="{{ csrf }}">
+                        <input type="hidden" name="sku"
+                               value="{{ p.sku }}">
+
+                        <select name="destino">
+                            {% for valor, nome in [
+                                ('', 'Sem regra'),
+                                ('Shop Mix', 'Shop Mix'),
+                                ('Propria', 'Expedição própria'),
+                                ('Revisao', 'Revisão manual')
+                            ] %}
+                            <option value="{{ valor }}"
+                                {% if p.destino == valor %}
+                                selected
+                                {% endif %}>
+                                {{ nome }}
+                            </option>
+                            {% endfor %}
+                        </select>
+
+                        <button>Salvar</button>
+                    </form>
+                </td>
+                <td>
+                    <form method="POST"
+                          action="/shopmix/vinculo"
+                          class="regra">
+
+                        <input type="hidden" name="csrf"
+                               value="{{ csrf }}">
+
+                        <input type="hidden" name="sku_tiny"
+                               value="{{ p.sku }}">
+
+                        <input type="hidden" name="pagina"
+                               value="{{ paginacao.pagina }}">
+
+                        <input type="hidden" name="busca"
+                               value="{{ request.args.get('busca','') }}">
+
+                        <input name="sku_shopmix"
+                               style="width:155px"
+                               value="{{ vinculos.get(p.sku, '') }}"
+                               placeholder="SKU Shop Mix">
+
+                        <button>Salvar</button>
+
+                    </form>
+
+                    {% if vinculos.get(p.sku) %}
+                        <small class="green">Vínculo cadastrado</small>
+                    {% else %}
+                        <small class="yellow">Sem vínculo</small>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6">Nenhum produto encontrado.</td>
+            </tr>
+            {% endfor %}
+        </table>
+{% include "paginacao.html" %}
+
+        <p><small>
+            Produtos identificados nas notas fiscais do Tiny.
+            As regras ainda não autorizam envios automáticos.
+        </small></p>
+    </div>
+</main>
+</body>
+</html>
